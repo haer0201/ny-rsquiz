@@ -1,0 +1,93 @@
+<!doctype html><html lang="sv"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tolvslaget • Nyårsexpressen</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#fffae9;background:radial-gradient(ellipse at top,#194361,transparent 70%),#091629;min-height:100vh;font:18px system-ui;text-align:center}main{max-width:970px;margin:auto;padding:20px}header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{font-weight:900;letter-spacing:2px;font-size:14px}h1{font-size:clamp(34px,6vw,72px);letter-spacing:-.05em;margin:12px 0}h2{font-size:clamp(24px,4vw,42px);line-height:1.2;margin:20px auto;max-width:780px}small,b{color:#ffd477}button,input,select{font:inherit;border:0;border-radius:12px;padding:13px;margin:4px;max-width:100%}button{background:#244463;color:white;font-weight:700;cursor:pointer}button:hover{filter:brightness(1.15)}button:disabled{opacity:.42;cursor:default}.gold{background:#ffcf66;color:#14233b}.box,details{background:#112941;border:1px solid #42607a;border-radius:22px;padding:20px;margin:16px 0}.team{flex:1;min-width:215px;border-top:5px solid var(--c);color:var(--c);font-weight:800}.team img{display:block;margin:14px auto;width:190px}.team button{font-size:15px}summary{cursor:pointer}input{width:96%}form{text-align:left}#photo{width:100%;height:32vh;object-fit:contain}#brake{border-radius:50%;width:min(72vw,330px);aspect-ratio:1;background:radial-gradient(circle at 35% 20%,#ff7665,#d7243e 65%);box-shadow:0 12px #801a32,0 0 0 12px #ecb458;font-size:clamp(22px,6vw,36px);margin:38px auto;touch-action:manipulation}.track{display:flex;justify-content:center;gap:6%;background:linear-gradient(transparent 46%,#678 46% 54%,transparent 54%)}.track span{border-radius:50%;width:46px;line-height:46px;background:#284865}.track .gold{background:#ffcf66}p{line-height:1.5}svg{max-width:100%}a{color:white}@media(max-width:550px){.row{gap:4px}.box{padding:12px}.team{margin:5px 0}main{padding:12px}}
+</style>
+<main><header>✦ NYÅRSEXPRESSEN <small id="net"></small></header><div id="view"></div></main>
+<script src="qr.js"></script><script src="peer.js"></script><script>
+const base=`Då|Kassettband|Jag har två små hjul men kan inte rulla på vägen.|En penna kan hjälpa mig om jag trasslar.|På mig spelade man in låtar från radion.|Man vände mig från sida A till sida B.|Jag är ett musikband i en liten plastkassett.
+Nu|QR-kod|Jag ser ut som en pytteliten labyrint.|Jag får plats på en biljett.|Jag kan öppna en hemsida.|Rikta mobilens kamera mot min svartvita ruta.|Mitt namn börjar med bokstäverna Q och R.
+Resa|Stockholm|Vi kommer till en stad på många öar.|Här kan vi åka båt till Djurgården.|En gammal båt som heter Vasa har ett eget museum här.|Här finns Gröna Lund och kungens slott.|Det är Sveriges huvudstad.
+Då|Telefon med fingerskiva|Jag brukade stå på ett bord i hallen.|Jag satt fast i väggen med en sladd.|Du lyfte en lur för att använda mig.|Varje siffra hade ett eget hål.|Du snurrade på min skiva för att ringa.
+Nu|2027|Vilket år söker vi? Mina fyra siffror blir elva tillsammans.|Jag är ett udda år.|Jag kommer två år efter 2025.|Jag börjar när nyårsafton 2026 tar slut.|Räkna ett steg framåt från 2026.
+Resa|Paris|Vi åker till en stad vid floden Seine.|På ett museum här ler Mona Lisa.|Här kan vi säga bonjour och köpa baguetter.|Ett högt järntorn heter Eiffeltornet.|Vi är i Frankrikes huvudstad.
+Då|Vikingar|Vi levde för ungefär tusen år sedan.|Vi reste långt för att handla och upptäcka.|Vi skrev med runor.|Våra långskepp kunde ha drakhuvuden.|Vår tid kallas vikingatiden. Vilka var vi?
+Nu|Emoji|Jag kan säga mycket utan att använda ord.|Jag kan vara en bajskorv eller en enhörning.|Du hittar mig på mobilens tangentbord.|Jag kan skratta så att tårarna sprutar.|Vad kallas en liten bild som 😀 i ett sms?
+Resa|Månen|Nu lämnar vi alla tågräls bakom oss.|Här kan du hoppa högre än på jorden.|Här finns stora gropar som kallas kratrar.|Astronauter gick här för första gången 1969.|Ibland ser jag ut som en lysande skära på natthimlen.
+Då|Papperskarta|Jag kan vara jättesvår att vika ihop igen.|Jag har skogar och sjöar men inga riktiga träd eller fiskar.|Norr är ofta uppåt.|Förr hade många mig i bilen för att hitta rätt.|Jag är som mobilens karta fast tryckt på papper.
+Nu|Videosamtal|Vi kan vara i samma rum på låtsas.|Ibland fryser någons ansikte mitt i ett skratt.|Om mikrofonen är av hör ingen dig.|Du kan vinka till någon långt borta genom kameran.|Vad kallas ett samtal med både ljud och bild?
+Nyår|Tolvslaget|Jag är ett ögonblick mellan två dagar.|På nyår står jag också mellan två år.|Många räknar baklänges precis före mig.|Båda visarna pekar rakt upp när jag kommer.|Klockan är tolv på natten och alla ropar Gott nytt år!`.split('\n').map(l=>l.split('|'))
+const $=id=>document.getElementById(id),show=s=>$('view').innerHTML=s,esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;'),names=['Lag 1 – Oskar och Lars','Lag 2 – Julia, Ture och Ebba'],colors=['#61e4cf','#ff9fc4'],pts=[10,8,6,4,2],param=new URLSearchParams(location.hash.slice(1)),room=param.get('rum'),team=Number(param.get('lag')),key='express:'+location.pathname
+let deck=JSON.parse(localStorage.getItem(key)||'null')||base.slice(),peer,id,links=[],score=[0,0],i=-1,k=0,turn=-1,blocked=[],revealed=false,rev=0,conn
+const btn=(s,a,g=false)=>'<button class="'+(g?'gold':'')+'" onclick="'+a+'">'+s+'</button>',both=f=>[0,1].map(f).join(''),live=()=>i>=0&&i<deck.length&&!revealed,ready=t=>live()&&turn<0&&!blocked[t]
+function sync(){links.forEach((c,t)=>{if(c?.open)c.send({rev,ok:ready(t),msg:i<0?'Vänta på avgång':i>=deck.length?'Spelet är slut':revealed?'Facit visas':turn===t?'Ni var först! Svara högt.':turn>=0?'Andra laget svarar':blocked[t]?'Vänta på nästa fråga':'Bromsa om ni kan svaret!',points:score[t],value:live()?pts[k]:0})})}
+function network(){
+ if(!window.Peer)return $('net').textContent='Offline'
+ peer=new Peer()
+ peer.on('open',x=>{id=x;$('net').textContent=room?'Ansluter…':'Rum öppet';if(!room){invite();return}
+ conn=peer.connect(room,{reliable:true,metadata:{team}})
+ conn.on('data',d=>{$('net').textContent='Ansluten';rev=d.rev;show('<h2 style="color:'+colors[team]+'">'+names[team]+' · '+d.points+' p</h2><p>'+d.msg+'</p><button id="brake" '+(d.ok?'':'disabled')+' onclick="this.disabled=true;conn.send(rev)">NÖDBROMS<br>'+ (d.value?d.value+' p':'')+'</button>')})
+ conn.on('close',lost);conn.on('error',lost)})
+ peer.on('connection',c=>{let t=c.metadata?.team;if(room||![0,1].includes(t))return c.close()
+ c.on('open',()=>{links[t]?.close();links[t]=c;statusLine();sync()})
+ c.on('data',r=>{if(links[t]===c&&r===rev)buzz(t);else sync()})
+ c.on('close',()=>{if(links[t]===c)links[t]=null;statusLine()});c.on('error',statusLine)})
+ peer.on('error',lost);peer.on('disconnected',()=>{$('net').textContent='Kontakten bröts';if(!peer.destroyed)setTimeout(()=>peer.disconnected&&peer.reconnect(),2500)})
+}
+function lost(){$('net').textContent='Anslutningsfel';if(room)show('<p>Kontrollera nätet och att rummet är öppet.</p>'+btn('Anslut igen','location.reload()',true))}
+function statusLine(){for(let t of [0,1])if($('s'+t))$('s'+t).textContent=links[t]?.open?'● Ansluten':'○ Väntar'}
+function url(t){return location.href.split('#')[0]+'#rum='+id+'&lag='+t}
+function invite(){if(!$('inv'))return;$('inv').innerHTML=both(t=>{let pic='';if(id&&location.protocol!='file:'){let q=qrcode(0,'M');q.addData(url(t));q.make();pic=q.createImgTag(5)+btn('Kopiera laglänk','copyLink('+t+',this)')}return '<div class="box team" style="--c:'+colors[t]+'">'+names[t]+' · <span id="s'+t+'"></span>'+pic+'</div>'});statusLine()}
+async function copyLink(t,b){try{await navigator.clipboard.writeText(url(t));b.textContent='Kopierad!'}catch{prompt('Laglänk',url(t))}}
+function lobby(){show(`<svg viewBox="0 0 520 105" width="520" aria-hidden="true"><g fill="#ffd477"><path id="star" d="M66 4l4 15 15 4-15 4-4 15-4-15-15-4 15-4Z"/><use href="#star" x="380" y="12"/><use href="#star" x="280" y="-6"/><path d="M0 94H520v3H0z"/></g><path fill="#59d7cb" d="M100 34H330Q373 34 419 79Q423 88 402 88H100Z"/><path fill="#112941" d="M110 44h45v22h-45zM165 44h45v22h-45zM220 44h45v22h-45zM275 44h45v22h-45zM335 44h22l31 22h-53z"/><path stroke="#ffcf66" stroke-width="6" d="M100 78H412M45 77H90M65 60H90"/></svg><h1>Nästa stopp, nyår!</h1><p>Skanna en kod per lag. Bromsa när ni kan svaret och svara högt.<br>Ju tidigare ni bromsar, desto fler poäng kan ni få.</p><div class="row" id="inv"></div>`+(location.protocol=='file:'?'Publicera sidan för att få laglänkar. ':'')+btn('Starta · '+deck.length+' stopp','start()',true)+btn('Frågor & egna bilder','edit()')+btn('🔊 Prova tågtutan','horn()')+'<p><small>Utan mobiler kan ni bromsa med A och L på tangentbordet.</small></p>');invite()}
+let ctx
+function enableAudio(){
+ try{
+  ctx ||= new (window.AudioContext||window.webkitAudioContext)()
+  if(ctx.state!=='running')ctx.resume().catch(()=>{})
+ }catch{}
+}
+function horn(){
+ try{
+  enableAudio()
+  if(!ctx)return
+  const at=ctx.currentTime+.015
+  for(const [delay,length] of [[0,.28],[.39,.76]]){
+   const t=at+delay
+   for(const [pitch,vol] of [[311,.12],[466,.085]]){
+    const os=ctx.createOscillator(),gain=ctx.createGain(),filter=ctx.createBiquadFilter()
+    os.type='sawtooth'
+    filter.type='lowpass';filter.frequency.value=1650
+    os.frequency.setValueAtTime(pitch*.95,t)
+    os.frequency.linearRampToValueAtTime(pitch,t+.04)
+    os.frequency.linearRampToValueAtTime(pitch*.996,t+length-.035)
+    os.frequency.linearRampToValueAtTime(pitch*.965,t+length+.08)
+    gain.gain.setValueAtTime(0,t)
+    gain.gain.linearRampToValueAtTime(vol,t+.034)
+    gain.gain.linearRampToValueAtTime(.85*vol,t+length)
+    gain.gain.exponentialRampToValueAtTime(.0001,t+length+.16)
+    os.connect(filter).connect(gain).connect(ctx.destination)
+    os.start(t);os.stop(t+length+.18)
+   }
+  }
+ }catch{}
+}
+function start(){enableAudio();score=[0,0];i=-1;next()}
+function next(){i++;k=0;blocked=[];turn=-1;revealed=false;draw()}
+function buzz(t){if(!ready(t))return;turn=t;horn();draw()}
+function wrong(){blocked[turn]=true;turn=-1;revealed=blocked[0]&&blocked[1];draw()}
+function correct(){score[turn]+=pts[k];revealed=true;turn=-1;draw()}
+function draw(){rev++;sync();let q=deck[i],bar='<div class="row">'+both(t=>'<div class="team box" style="--c:'+colors[t]+'">'+names[t]+' · '+score[t]+' p <span id="s'+t+'"></span></div>')+'</div>'
+if(!q){show(bar+'<h1>Gott nytt år!</h1><h2>'+(score[0]==score[1]?'Oavgjort!':names[+(score[1]>score[0])]+' vinner!')+'</h2>'+btn('Till start','i=-1;sync();lobby()',true));statusLine();return}
+show(bar+'<p>STOPP '+(i+1)+' / '+deck.length+'　✦　'+esc(q[0])+'</p><div class="track">'+pts.map((p,j)=>'<span class="'+(j==k?'gold':'')+'">'+p+'</span>').join('')+'</div><section class="box">'+(q[7]?'<img id="photo" style="filter:blur('+(revealed?0:[18,11,6,2,0][k])+'px)" src="'+esc(q[7])+'">':'')+'<h2>'+esc(revealed?q[1]:q[k+2])+'</h2>'+(revealed?'Rätt svar':turn>=0?'<b>'+names[turn]+' svarar för '+pts[k]+' poäng</b>':pts[k]+' poäng')+'</section>'+
+(revealed?btn(i===deck.length-1?'Visa resultat':'Nästa stopp →','next()',true):turn>=0?btn('Rätt +'+pts[k],'correct()',true)+btn('Fel svar','wrong()')+btn('Ångra broms','turn=-1;draw()'):both(t=>blocked[t]?'':btn((t?'L':'A')+' · '+names[t],'buzz('+t+')'))+(k<4?btn('Nästa ledtråd →','k++;draw()',true):'')+btn('Visa svar','revealed=true;draw()'))+
+'<details><summary>Poäng & laglänkar</summary>'+both(t=>names[t]+btn('−','score['+t+']--;draw()')+btn('+','score['+t+']++;draw()'))+'<div class="row" id="inv"></div>'+btn('Avsluta','if(confirm(\'Avsluta spelet?\')){i=-1;sync();lobby()}')+'</details>');invite();statusLine()}
+document.onkeydown=e=>{if(!e.repeat&&['a','l'].includes(e.key.toLowerCase()))buzz(+(e.key.toLowerCase()=='l'))}
+function edit(){show('<h2>Era stopp</h2>'+btn('Tillbaka','lobby()')+btn('+ Eget minne','formQ(deck.length)',true)+'<p>Bilder och ändringar sparas på den här enheten i den här webbläsaren.</p>'+deck.map((q,j)=>'<div class="row box"><strong>'+(j+1)+'. '+esc(q[1])+'</strong><div>'+(j?btn('↑','move('+j+',-1)'):'')+(j<deck.length-1?btn('↓','move('+j+',1)'):'')+btn('Ändra','formQ('+j+')')+(deck.length>1?btn('Ta bort','removeQ('+j+')'):'')+'</div></div>').join(''));scrollTo(0,0)}
+function save(d){try{localStorage.setItem(key,JSON.stringify(d));deck=d;edit()}catch{alert('Kunde inte spara. Kontrollera ledigt utrymme eller välj färre bilder.')}}
+function move(j,offset){let d=deck.slice();d.splice(j+offset,0,...d.splice(j,1));save(d)}
+function removeQ(j){if(confirm('Ta bort frågan?'))save(deck.filter((_,n)=>n!==j))}
+function formQ(j){let q=deck[j]||['Vårt minne'];show('<h2>Vart är vi på väg?</h2><form class="box" id="f"><label>Plats i resan <select id="pos">'+Array.from({length:deck.length+(j===deck.length?1:0)},(_,n)=>'<option value="'+n+'" '+(n===j?'selected':'')+'>Stopp '+(n+1)+'</option>').join('')+'</select></label><br>'+['Kategori','Rätt svar',...pts.map(p=>p+' poäng')].map((s,n)=>'<label>'+s+'<input required id="v'+n+'" value="'+esc(q[n]||'')+'" placeholder="'+['Vårt minne','Platsen eller aktiviteten','Börja med en klurig detalj','När var vi där?','Vad gjorde vi?','Vad såg vi?','Ge en riktigt lätt ledtråd'][n]+'"></label>').join('')+'<p>Valfri bild blir tydligare vid varje ledtråd.</p><input type="file" accept="image/*" id="pic">'+(q[7]?'<img id="photo" src="'+q[7]+'"><label><input style="width:auto" id="del" type="checkbox">Ta bort bilden</label>':'')+'<button class="gold">Spara</button><button type="button" onclick="edit()">Avbryt</button></form>');scrollTo(0,0)
+$('f').onsubmit=async e=>{e.preventDefault();let pos=Number($('pos').value),d=deck.slice(),a=Array.from({length:7},(_,n)=>$('v'+n).value.trim()),file=$('pic').files[0];if(a.includes(''))return alert('Fyll i alla textrutor.')
+if(file){try{let im=await createImageBitmap(file),c=document.createElement('canvas'),s=Math.min(1,960/Math.max(im.width,im.height));c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);a.push(c.toDataURL('image/jpeg',.74))}catch{return alert('Prova en JPG- eller PNG-bild.')}}else if(q[7]&&!$('del').checked)a.push(q[7]);d.splice(j,1);d.splice(pos,0,a);save(d)}}
+if(room){show('<h2>Ansluter…</h2>'+btn('Försök igen','location.reload()'));network()}else{lobby();if(location.protocol!='file:')network()}
+</script></html>
